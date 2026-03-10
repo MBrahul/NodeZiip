@@ -77,7 +77,7 @@ app.post('/zip', upload.array('files'), (req, res) => {
 
         const zipFileName = `Node_${randID.str10_36()}.zip`
 
-        const output = fs.createWriteStream(path.join(__dirname, `uploads/${zipFileName}`));
+        const output = fs.createWriteStream(path.join(uploadDir, zipFileName));
 
         const archive = archiver("zip", {
             zlib: { level: 9 }
@@ -102,7 +102,7 @@ app.post('/zip', upload.array('files'), (req, res) => {
         output.on("finish", () => {
             console.log("Zipping Done :", zipFileName);
 
-            handleDeletion(req.files,path.join(__dirname, `uploads/${zipFileName}`));
+            handleDeletion(req.files,path.join(uploadDir, zipFileName));
 
             return res.status(200).json({
                 status: true,
@@ -122,7 +122,7 @@ app.get('/download/:zipFileName', (req, res) => {
     try {
         const { zipFileName } = req.params;
 
-        const filePath = path.resolve(__dirname, 'uploads', zipFileName);
+        const filePath = path.resolve(uploadDir, zipFileName);
 
         if (!fs.existsSync(filePath)) {
             return res.status(404).render("NotFound");
