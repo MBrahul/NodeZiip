@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Zip Converter</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            width: 450px;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+            font-size: 26px;
+            color: #333;
+        }
+        #error{
+            margin-top: 5px;
+            color: red !important;
+            height: 16px;
+        }
+        p {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .drop-area {
+            border: 2px dashed #aaa;
+            padding: 30px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .drop-area.dragover {
+            border-color: #4f46e5;
+            background-color: #f5f3ff;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .file-list {
+            margin-top: 15px;
+            text-align: left;
+            font-size: 13px;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        .file-item {
+            padding: 6px;
+            border-bottom: 1px solid #eee;
+        }
+
+        button {
+            margin: 10px 0px;
+            padding: 12px 20px;
+            background: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #4338ca;
+        }
+
+        .loader {
+            display: none;
+            margin-top: 15px;
+            font-size: 14px;
+            color: #4f46e5;
+        }
+
+        span{
+            font-size: 12px;
+            color: #e62222;
+            margin-top: auto;
+        }
+        #download{
+            display: none;
+            color: red !important;
+            height: auto;
+            padding: 10px ;
+        }
+        footer {
+            margin-top: 20px;
+            font-size: 12px;
+            color: #999;
+        }
+        footer a{
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>📦 Zip Converter</h1>
+        <p>Upload multiple files and download them as a single ZIP.</p>
+
+        <form enctype="multipart/form-data" id="zipForm">
+
+            <div class="drop-area" id="dropArea">
+                <p>Drag & Drop files here<br>or click to browse</p>
+                <input type="file" name="files" id="fileInput" multiple required>
+            </div>
+
+            <div class="file-list" id="fileList"></div>
+            <p id="error"> </p>
+            <button id="btn">Create ZIP</button>
+
+            <div class="loader" id="loader">⏳ Processing files...</div>
+        </form>
+         <a href="/download/something" id="download" target="_blank">Download Zip 📂</i></a>
+        <footer>
+            Built with Node.js & Express By <a href="https://codolio.com/profile/im_vishvjeet" target="_blank">Vishvjeet</i></a> ❤️ 
+        </footer>
+    </div>
+
+    <script>
+        console.log("JS loaded");
+        const dropArea = document.getElementById("dropArea");
+        const fileInput = document.getElementById("fileInput");
+        const fileList = document.getElementById("fileList");
+        const form = document.getElementById("zipForm");
+        const loader = document.getElementById("loader");
+        const btn = document.getElementById('btn');
+        const errors = document.getElementById('error');
+        const link = document.getElementById('download');
+
+        dropArea.addEventListener("click", () => fileInput.click());
+
+        dropArea.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            dropArea.classList.add("dragover");
+        });
+
+        dropArea.addEventListener("dragleave", () => {
+            dropArea.classList.remove("dragover");
+        });
+
+        dropArea.addEventListener("drop", (e) => {
+            e.preventDefault();
+            dropArea.classList.remove("dragover");
+
+            fileInput.files = e.dataTransfer.files;
+            displayFiles();
+        });
+
+        fileInput.addEventListener("change", displayFiles);
+
+        function displayFiles() {
+            errors.innerText = "";
+            fileList.innerHTML = "";
+            Array.from(fileInput.files).forEach(file => {
+                const div = document.createElement("div");
+                div.className = "file-item";
+                div.textContent = file.name;
+                fileList.appendChild(div);
+            });
+        }
+
+        function totalFileSize(){
+            let total = 0;
+            Array.from(fileInput.files).forEach(file => {
+                total+=file.size;
+            });
+            return total;
+        }
+
+        btn.addEventListener("click", async (e) => {
+            e.preventDefault();
+
+            const MAX_TOTAL = 20 * 1024 * 1024;
+            errors.innerText = "";
+            loader.style.display = "block";
+
+            const formData = new FormData(form);
+
+            try {
+                let total = totalFileSize();
+                // console.log(total);
+                if(total>MAX_TOTAL){
+                    errors.innerText = "Total file size should be less than 20 MB";
+                    loader.style.display = "none";
+                    return;
+                }
+
+                const response = await fetch("/zip", {
+                    method: "POST",
+                    body: formData
+                });
+
+                const data = await response.json();
+                console.log(data);
+
+                if(!data.status){
+                    errors.innerText = data.message;
+                }
+                else{
+                    link.style.display = "block";
+                    link.href = `/download/${data.file}`
+                }
+
+            } catch (err) {
+                console.error(err);
+                alert("Something went wrong");
+            }
+
+            loader.style.display = "none";
+        });
+    </script>
+
+</body>
+
+</html>
