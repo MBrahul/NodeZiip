@@ -112,8 +112,13 @@
             height: auto;
             padding: 10px ;
         }
+        #timer{
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            visibility:hidden;
+        }
         footer {
-            margin-top: 20px;
             font-size: 12px;
             color: #999;
         }
@@ -143,6 +148,10 @@
             <div class="loader" id="loader">⏳ Processing files...</div>
         </form>
          <a href="/download/something" id="download" target="_blank">Download Zip 📂</i></a>
+         <div id="timer">
+            <p>Link will expire in -</p>
+            <p>- 03:00</p>
+         </div>
         <footer>
             Built with Node.js & Express By <a href="https://codolio.com/profile/im_vishvjeet" target="_blank">Vishvjeet</i></a> ❤️ 
         </footer>
@@ -158,6 +167,7 @@
         const btn = document.getElementById('btn');
         const errors = document.getElementById('error');
         const link = document.getElementById('download');
+        const timer = document.getElementById("timer")
 
         dropArea.addEventListener("click", () => fileInput.click());
 
@@ -231,6 +241,8 @@
                 else{
                     link.style.display = "block";
                     link.href = `/download/${data.file}`
+                    timer.style.visibility = "visible";
+                    startTimer(3);
                 }
 
             } catch (err) {
@@ -240,6 +252,25 @@
 
             loader.style.display = "none";
         });
+
+        function startTimer(minutes){
+            const timer = document.getElementById("timer");
+            const endTime = Date.now() + minutes * 60 * 1000;
+           const intervalID = setInterval(()=>{
+                const currTime = Date.now();
+                if(currTime>=endTime){
+                    console.log("Timer ended");
+                    clearInterval(intervalID);
+                    timer.children[1].innerText = `- Expired`;
+                }
+                else{
+                    const gap = endTime-currTime;
+                    const mins = Math.floor(gap/(1000*60));
+                    const secs = Math.floor(gap/1000) - mins*60;
+                    timer.children[1].innerText = `- 0${mins+':'+(secs>=10?secs:('0'+secs))}`;
+                }
+            },1000);
+        }
     </script>
 
 </body>

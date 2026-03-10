@@ -120,7 +120,7 @@ app.get('/download/:zipFileName', (req, res) => {
         const filePath = path.resolve(__dirname, 'uploads', zipFileName);
 
         if (!fs.existsSync(filePath)) {
-            return res.status(404).send("File not found");
+            return res.status(404).render("NotFound");
         }
         return res.sendFile(filePath);
     } catch (error) {
