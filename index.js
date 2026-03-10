@@ -13,6 +13,8 @@ import handleDeletion from './lib/handleDeletion.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+const uploadDir = path.join(__dirname, "uploads");
+
 if (!fs.existsSync(uploadDir)) {
     fs.mkdirSync(uploadDir, { recursive: true });
 }
@@ -28,8 +30,7 @@ app.use(express.json());
 const storage = multer.diskStorage(
     {
         destination: function (req, file, cb) {
-            const filePath = path.join(__dirname, `uploads`)
-            cb(null, filePath);
+            cb(null, uploadDir);
         },
         filename: function (req, file, cb) {
             const fileName = `Node_${randID.str10_36() + "_" + file.originalname}`;
